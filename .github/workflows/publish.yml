@@ -1,7 +1,8 @@
 name: publish
 
-# A version tag (make release; the version of kplan.yaml and kcl.mod, e.g. 0.1.0) publishes the
-# handler as ghcr.io/<owner>/handler-airlock-microgateway:<version>, after make check.
+# A version tag (make release; the version of kplan.yaml and kcl.mod, e.g. 0.1.1) publishes the
+# handler as ghcr.io/<owner>/handler-airlock-microgateway:<version>, after make check (against the
+# released schema and engine kcl.mod names).
 on:
   push:
     tags: ['[0-9]+.[0-9]+.[0-9]+']
@@ -18,29 +19,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: handler
 
       - name: Tag is the version of kplan.yaml and kcl.mod
-        working-directory: handler
         run: |
           v=$(sed -n 's/^version: *//p' kplan.yaml)
           m=$(sed -n 's/^version *= *"\(.*\)"/\1/p' kcl.mod)
           [ "$v" = "$GITHUB_REF_NAME" ] && [ "$m" = "$GITHUB_REF_NAME" ] ||
             { echo "tag $GITHUB_REF_NAME: kplan.yaml has $v, kcl.mod $m"; exit 1; }
-          echo "schema=$(sed -n '/^  schema:/,/version:/s/^ *version: *//p' kplan.yaml)" >> "$GITHUB_ENV"
-
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ github.repository_owner }}/schema
-          ref: ${{ env.schema }}
-          path: schema
-
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ github.repository_owner }}/engine
-          ref: ${{ vars.ENGINE_REF || 'main' }}
-          path: engine
 
       - name: Install KCL
         run: |
@@ -48,11 +33,9 @@ jobs:
           kcl version
 
       - name: Check and build
-        working-directory: handler
         run: make check build
 
       - name: Push
-        working-directory: handler
         env:
           PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: |

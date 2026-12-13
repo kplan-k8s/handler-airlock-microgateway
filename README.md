@@ -79,8 +79,9 @@ The instance owner stores the client secret in the secret store as `clientSecret
 
 ## Development
 
-`make check` lints and tests the handler, with the schema and the engine checked out next to it
-(`../schema`, `../engine`, as in the kplan wrapper). `make version` and `make release` set and tag
+`make check` lints and tests the handler against the released schema and engine that `kcl.mod`
+names. The schema's version follows `kplan.yaml` (`make version` sets it); the engine's is chosen:
+raise it when the handler is adapted to a newer engine. `make version` and `make release` set and tag
 a new version; the tag starts the workflow that publishes it to
 `ghcr.io/kplan-k8s/handler-airlock-microgateway`. `make build push CUSTOM_OCI=<registry>` publishes
 it to a registry of your own.
