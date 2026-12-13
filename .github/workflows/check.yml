@@ -1,0 +1,45 @@
+name: check
+
+# make check: lint and tests of the handler, with the schema at the version in kplan.yaml and the
+# engine at ENGINE_REF (a repository variable, default main), checked out next to it as kcl.mod
+# expects (../schema, ../engine).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  KCL_VERSION: v0.13.1
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: handler
+
+      - name: Pinned schema version
+        id: schema
+        run: echo "version=$(sed -n '/^  schema:/,/version:/s/^ *version: *//p' handler/kplan.yaml)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/schema
+          ref: ${{ steps.schema.outputs.version }}
+          path: schema
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/engine
+          ref: ${{ vars.ENGINE_REF || 'main' }}
+          path: engine
+
+      - name: Install KCL
+        run: |
+          curl -fsSL "https://github.com/kcl-lang/cli/releases/download/${KCL_VERSION}/kcl-${KCL_VERSION}-linux-amd64.tar.gz" | sudo tar -xz -C /usr/local/bin kcl
+          kcl version
+
+      - name: Lint and tests
+        working-directory: handler
+        run: make check

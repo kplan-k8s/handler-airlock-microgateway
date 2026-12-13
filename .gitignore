@@ -1,0 +1,8 @@
+# output of make build
+build/
+# written by kcl, depends on the machine
+kcl.mod.lock
+# runner files left behind by `kcl test` after compile errors
+_kcl_test_*.k
+.claude/
+.*.swp

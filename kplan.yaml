@@ -1,0 +1,11 @@
+apiVersion: kplan.io/v1alpha1
+kind: KPlanHandler
+version: 0.1.0
+spec:
+  schema:
+    version: 0.1.16
+  # handler API the handler is built against (getAPI() in handler.k)
+  handlerAPI: 1
+  # no schemas for packages: the handler renders the kind GatewayAuthentication, which the engine
+  # creates
+  schemas: []
